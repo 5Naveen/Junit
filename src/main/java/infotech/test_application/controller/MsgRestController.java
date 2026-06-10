@@ -1,5 +1,6 @@
-package infotech.test_application.service;
+package infotech.test_application.controller;
 
+import infotech.test_application.service.MsgService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -11,7 +12,11 @@ public class MsgRestController {
     @GetMapping("/welcome")
     public String Messaage(){
        String welcomeMsg=msgService.greet();
-       String formattedMsg=welcomeMsg.toUpperCase();
-       return formattedMsg;
+       String formattedMsg=null;
+       if(welcomeMsg!=null){
+           formattedMsg=welcomeMsg.toUpperCase();
+       }
+       return  formattedMsg;
+
     }
 }

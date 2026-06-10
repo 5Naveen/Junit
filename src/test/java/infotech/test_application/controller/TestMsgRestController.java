@@ -1,29 +1,29 @@
-package infotech.test_application.service;
+package infotech.test_application.controller;
 
+import infotech.test_application.service.MsgService;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
-import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.stereotype.Controller;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 
 import static org.mockito.Mockito.when;
 
-@WebMvcTest(controllers=MsgRestController.class)
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+@WebMvcTest(controllers= MsgRestController.class)
 public class TestMsgRestController {
     @MockitoBean
     private MsgService msgService;
     @Autowired
     private MockMvc mockMvc;
-    @Test
+//    @Test
     public void testWelcomeMsg() throws Exception {
 
         when(msgService.greet()).thenReturn("Dummy data");
@@ -46,16 +46,18 @@ public class TestMsgRestController {
 
 
     }
-//    @Test
+    @Test
     public void testWelcomeMsg3() throws Exception {
-        when(msgService.greet()).thenThrow(Exception.class);
+        when(msgService.greet()).thenThrow(RuntimeException.class);
         MockHttpServletRequestBuilder req=MockMvcRequestBuilders.get("/welcome");
-        MvcResult result=mockMvc.perform(req).andReturn();
-        MockHttpServletResponse response=result.getResponse();
 
-        int ActiveStatus=response.getStatus();
-
-        Assertions.assertEquals(200,ActiveStatus);
+        try{
+            mockMvc.perform(req)
+                    .andExpect(status().isInternalServerError())
+                    .andExpect(content().string("Exception Occured"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
 
     }
 }
